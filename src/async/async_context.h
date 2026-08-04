@@ -7,17 +7,18 @@
  */
 
 #include <cstddef>
+#include <memory>
 #include <string>
 
+#include "async_command_processor.h"
 #include "bulk_processor.h"
 #include "command_reader.h"
 
 /**
  * @brief Состояние одного подключения, созданного async::connect().
  *
- * Хранит независимый BulkProcessor и незавершённую строку между вызовами
- * receive(). Внешнему коду этот тип не виден: наружу возвращается только
- * async::handle_t.
+ * Хранит независимые состояние динамического блока и незавершённую строку между
+ * вызовами receive(). Статические команды передаёт общему processor-у.
  */
 class AsyncContext {
 public:
@@ -36,6 +37,12 @@ public:
      */
     AsyncContext(std::size_t block_size,
                  CommandBlockHandler command_block_handler,
+                 Clock clock = Clock{});
+
+    /**
+     * @brief Создаёт контекст с общим processor-ом статических команд.
+     */
+    AsyncContext(std::shared_ptr<AsyncCommandProcessor> command_processor,
                  Clock clock = Clock{});
 
     /**
@@ -59,14 +66,23 @@ private:
      */
     void process_line(const std::string& line);
 
-    /// Processor, формирующий блоки команд для этого подключения.
-    BulkProcessor m_processor;
+    /// Общий processor статических команд подключений.
+    std::shared_ptr<AsyncCommandProcessor> m_command_processor;
+
+    /// Processor динамического блока этого подключения.
+    BulkProcessor m_dynamic_processor;
 
     /// Источник времени получения команд.
     Clock m_clock;
 
     /// Накопленная часть строки, не завершённая символом перевода строки.
     std::string m_pending_line;
+
+    /// Глубина динамического блока этого подключения.
+    std::size_t m_dynamic_depth = 0;
+
+    /// Признак уже завершённого контекста.
+    bool m_disconnected = false;
 };
 
 #endif  // ASYNC_CONTEXT_H

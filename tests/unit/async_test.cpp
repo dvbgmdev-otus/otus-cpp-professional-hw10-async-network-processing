@@ -127,9 +127,9 @@ private:
     std::string m_temp_dir;
 };
 
-#if (1)  // 1. Публичный API connect/receive/disconnect
+#if (1)  // Part 1. Публичный API connect/receive/disconnect
 
-// 1.1 Полный статический блок, переданный через публичный API, записывается в файл.
+// Test 1.1. Полный статический блок, переданный через публичный API, записывается в файл.
 TEST_F(AsyncApiTest, Receive_WhenStaticBlockComplete_WritesLogFile) {
     async::handle_t handle = async::connect(2);
     receive(handle, "cmd1\ncmd2\n");
@@ -138,7 +138,7 @@ TEST_F(AsyncApiTest, Receive_WhenStaticBlockComplete_WritesLogFile) {
     EXPECT_EQ((std::vector<std::string>{ "bulk: cmd1, cmd2\n" }), read_log_contents());
 }
 
-// 1.2 Команда, переданная частями через несколько receive, склеивается.
+// Test 1.2. Команда, переданная частями через несколько receive, склеивается.
 TEST_F(AsyncApiTest, Receive_WhenLineSplitBetweenCalls_WritesMergedCommand) {
     async::handle_t handle = async::connect(1);
     receive(handle, "cm");
@@ -148,8 +148,8 @@ TEST_F(AsyncApiTest, Receive_WhenLineSplitBetweenCalls_WritesMergedCommand) {
     EXPECT_EQ((std::vector<std::string>{ "bulk: cmd1\n" }), read_log_contents());
 }
 
-// 1.3 Несколько контекстов не смешивают накопленные строки.
-TEST_F(AsyncApiTest, Receive_WhenSeveralContextsUsed_KeepsBlocksSeparate) {
+// Test 1.3. Несколько контекстов не смешивают незавершённые строки.
+TEST_F(AsyncApiTest, Receive_WhenSeveralContextsUsed_KeepsPendingLinesSeparate) {
     async::handle_t first_handle = async::connect(1);
     async::handle_t second_handle = async::connect(1);
 
@@ -164,7 +164,7 @@ TEST_F(AsyncApiTest, Receive_WhenSeveralContextsUsed_KeepsBlocksSeparate) {
     EXPECT_EQ((std::vector<std::string>{ "bulk: abc\n", "bulk: cmd1\n" }), read_log_contents());
 }
 
-// 1.4 Некорректные аргументы публичного API безопасно игнорируются.
+// Test 1.4. Некорректные аргументы публичного API безопасно игнорируются.
 TEST_F(AsyncApiTest, Receive_WhenArgumentsInvalid_DoesNotCreateLogFiles) {
     async::receive(nullptr, "cmd1\n", 5);
     async::disconnect(nullptr);
@@ -177,4 +177,71 @@ TEST_F(AsyncApiTest, Receive_WhenArgumentsInvalid_DoesNotCreateLogFiles) {
     EXPECT_TRUE(read_log_contents().empty());
 }
 
-#endif
+#endif  // Part 1. Публичный API connect/receive/disconnect
+
+#if (1)  // Part 2. Совместная обработка нескольких подключений
+
+// Test 2.1. Статические команды разных контекстов формируют общий блок.
+TEST_F(AsyncApiTest, Receive_WhenStaticCommandsComeFromSeveralContexts_MergesCommands) {
+    async::handle_t first_handle = async::connect(3);
+    async::handle_t second_handle = async::connect(3);
+
+    receive(first_handle, "cmd1\n");
+    receive(second_handle, "cmd2\n");
+    receive(first_handle, "cmd3\n");
+
+    async::disconnect(first_handle);
+    async::disconnect(second_handle);
+
+    EXPECT_EQ((std::vector<std::string>{ "bulk: cmd1, cmd2, cmd3\n" }),
+              read_log_contents());
+}
+
+// Test 2.2. Динамические блоки разных контекстов не смешиваются.
+TEST_F(AsyncApiTest, Receive_WhenDynamicBlocksComeFromSeveralContexts_KeepsBlocksSeparate) {
+    async::handle_t first_handle = async::connect(3);
+    async::handle_t second_handle = async::connect(3);
+
+    receive(first_handle, "{\ncmd1\n");
+    receive(second_handle, "{\ncmd2\n");
+    receive(first_handle, "}\n");
+    receive(second_handle, "}\n");
+
+    async::disconnect(first_handle);
+    async::disconnect(second_handle);
+
+    EXPECT_EQ((std::vector<std::string>{ "bulk: cmd1\n", "bulk: cmd2\n" }),
+              read_log_contents());
+}
+
+// Test 2.3. Отключение одного контекста не завершает общий статический блок.
+TEST_F(AsyncApiTest, Disconnect_WhenOtherContextIsActive_DoesNotFlushStaticBlock) {
+    async::handle_t first_handle = async::connect(3);
+    async::handle_t second_handle = async::connect(3);
+
+    receive(first_handle, "cmd1\n");
+    receive(second_handle, "cmd2\n");
+
+    async::disconnect(first_handle);
+    EXPECT_TRUE(read_log_contents().empty());
+
+    async::disconnect(second_handle);
+    EXPECT_EQ((std::vector<std::string>{ "bulk: cmd1, cmd2\n" }), read_log_contents());
+}
+
+// Test 2.4. Начало динамического блока завершает накопленный общий статический блок.
+TEST_F(AsyncApiTest, Receive_WhenDynamicBlockStarts_FlushesSharedStaticBlock) {
+    async::handle_t first_handle = async::connect(3);
+    async::handle_t second_handle = async::connect(3);
+
+    receive(first_handle, "cmd1\n");
+    receive(second_handle, "{\ncmd2\n}\n");
+
+    async::disconnect(first_handle);
+    async::disconnect(second_handle);
+
+    EXPECT_EQ((std::vector<std::string>{ "bulk: cmd1\n", "bulk: cmd2\n" }),
+              read_log_contents());
+}
+
+#endif  // Part 2. Совместная обработка нескольких подключений
