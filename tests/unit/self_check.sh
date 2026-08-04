@@ -33,7 +33,7 @@ run_case() {
     local output
 
     workdir="$(mktemp -d)"
-    output="$(cd "$workdir" && printf '%s' "$input" | "$BINARY" 3)"
+    output="$(cd "$workdir" && printf '%s' "$input" | "$BINARY" 9000 3)"
     rm -rf "$workdir"
 
     check_output "$name" "$expected" "$output"
@@ -70,8 +70,8 @@ main() {
         $'bulk: cmd1, cmd2\nbulk: cmd3, cmd4\nbulk: cmd5, cmd6, cmd7, cmd8, cmd9'
 
     run_error_case \
-        "missing block size argument" \
-        "Expected one argument: block size"
+        "missing port and block size arguments" \
+        "Expected two arguments: port and block size"
 
     log_ok "Self-check passed"
 }
