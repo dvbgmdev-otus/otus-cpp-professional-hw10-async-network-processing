@@ -1,28 +1,14 @@
-#include <cstddef>
 #include <iostream>
 
-#include "async.h"
+#include <boost/asio/io_context.hpp>
+
 #include "cli_args.h"
+#include "tcp_server.h"
 
 namespace {
 
 constexpr int EXIT_SUCCESS_CODE = 0;
 constexpr int EXIT_ERROR_CODE = 1;
-
-void process_input(std::size_t block_size) {
-    constexpr std::size_t BUFFER_SIZE = 4096;
-    char buffer[BUFFER_SIZE];
-
-    async::handle_t handle = async::connect(block_size);
-    while (std::cin) {
-        std::cin.read(buffer, BUFFER_SIZE);
-        const std::streamsize received = std::cin.gcount();
-        if (received > 0) {
-            async::receive(handle, buffer, static_cast<std::size_t>(received));
-        }
-    }
-    async::disconnect(handle);
-}
 
 }  // namespace
 
@@ -33,7 +19,10 @@ int main(int argc, const char* const argv[]) {
         return EXIT_ERROR_CODE;
     }
 
-    process_input(cli_args.block_size);
+    boost::asio::io_context io_context;
+    TcpServer server(io_context, cli_args.port, cli_args.block_size);
+    server.start();
+    io_context.run();
 
     return EXIT_SUCCESS_CODE;
 }

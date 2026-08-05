@@ -9,7 +9,7 @@ add_executable(${PROJECT_NAME}
 
 target_link_libraries(${PROJECT_NAME} PRIVATE
     ${CORE_NAME}
-    async
+    server
 )
 
 configure_compile_target(${PROJECT_NAME})
