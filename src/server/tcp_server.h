@@ -17,6 +17,13 @@
  */
 class TcpServer {
 public:
+    /**
+     * @brief Создаёт сервер на заданном TCP-порту.
+     *
+     * @param io_context Контекст выполнения асинхронных операций Boost.ASIO.
+     * @param port TCP-порт входящих подключений.
+     * @param block_size Размер статического блока команд.
+     */
     TcpServer(boost::asio::io_context& io_context,
               std::uint16_t port,
               std::size_t block_size);

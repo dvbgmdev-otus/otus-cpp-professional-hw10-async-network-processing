@@ -41,6 +41,9 @@ public:
 
     /**
      * @brief Создаёт контекст с общим processor-ом статических команд.
+     *
+     * @param command_processor Общий processor статических команд подключений.
+     * @param clock Источник времени для команд.
      */
     AsyncContext(std::shared_ptr<AsyncCommandProcessor> command_processor,
                  Clock clock = Clock{});

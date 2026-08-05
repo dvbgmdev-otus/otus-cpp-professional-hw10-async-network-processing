@@ -24,24 +24,43 @@ public:
     /// Обработчик готового блока команд.
     using CommandBlockHandler = std::function<void(const CommandBlock&)>;
 
+    /**
+     * @brief Создаёт processor общих статических команд.
+     *
+     * @param block_size Размер статического блока команд.
+     * @param command_block_handler Обработчик готовых блоков команд.
+     */
     AsyncCommandProcessor(std::size_t block_size, CommandBlockHandler command_block_handler);
 
     /// Регистрирует новое подключение.
     void attach_context();
 
-    /// Обрабатывает статическую команду в общем блоке.
+    /**
+     * @brief Обрабатывает статическую команду в общем блоке.
+     *
+     * @param command Текст команды.
+     * @param received_at Время получения команды.
+     */
     void process_static_command(const std::string& command, std::time_t received_at);
 
     /// Завершает текущий неполный статический блок.
     void flush_static_block();
 
-    /// Публикует готовый динамический блок отдельного подключения.
+    /**
+     * @brief Публикует готовый динамический блок отдельного подключения.
+     *
+     * @param block Готовый динамический блок команд.
+     */
     void publish_dynamic_block(const CommandBlock& block);
 
     /// Удаляет подключение и завершает статический блок после последнего клиента.
     void detach_context();
 
-    /// Возвращает размер статического блока.
+    /**
+     * @brief Возвращает размер статического блока.
+     *
+     * @return Настроенный размер статического блока команд.
+     */
     std::size_t block_size() const;
 
 private:
