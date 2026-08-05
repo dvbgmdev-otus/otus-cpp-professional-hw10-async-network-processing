@@ -113,6 +113,12 @@ define_helpers() {
     }
 }
 
+# ---- Сброс runtime-данных предыдущего запуска ----
+reset_coverage_data() {
+    log_section "Resetting coverage counters..."
+    run_lcov --zerocounters --directory "${BUILD_DIR}"
+}
+
 # ---- Сбор baseline-данных покрытия ----
 # baseline-данные нужны для того, чтобы учесть все строки кода, даже те, которые не были исполнены во время тестов
 capture_initial_coverage() {
@@ -205,6 +211,7 @@ open_report() {
 main() {
     set_config "$@"
     define_helpers
+    reset_coverage_data
     capture_initial_coverage
     run_tests
     capture_test_coverage
