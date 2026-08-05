@@ -93,3 +93,41 @@ TEST_F(AsyncContextTest, Receive_WhenSeveralContextsUsed_KeepsPendingLinesSepara
 }
 
 #endif
+
+#if (1)  // Part 3. Граничные состояния контекста
+
+// Test 3.1. Повторный disconnect не публикует незавершённый блок повторно.
+TEST_F(AsyncContextTest, Disconnect_WhenCalledTwice_EmitsPendingBlockOnce) {
+    AsyncContext context(3, [this](const CommandBlock& block) { save_block(block); });
+    context.receive("cmd1", 4);
+
+    context.disconnect();
+    context.disconnect();
+
+    ASSERT_EQ(1U, blocks.size());
+    EXPECT_EQ((std::vector<std::string>{ "cmd1" }), blocks[0].commands);
+}
+
+// Test 3.2. Вложенный динамический блок завершается только внешней закрывающей скобкой.
+TEST_F(AsyncContextTest, Receive_WhenDynamicBlockNested_EmitsBlockAfterOuterBrace) {
+    AsyncContext context(3, [this](const CommandBlock& block) { save_block(block); });
+    const std::string input = "{\ncmd1\n{\ncmd2\n}\ncmd3\n}\n";
+
+    context.receive(input.data(), input.size());
+
+    ASSERT_EQ(1U, blocks.size());
+    EXPECT_EQ((std::vector<std::string>{ "cmd1", "cmd2", "cmd3" }), blocks[0].commands);
+}
+
+// Test 3.3. Закрывающая скобка вне динамического блока не считается командой.
+TEST_F(AsyncContextTest, Receive_WhenClosingBraceWithoutDynamicBlock_DoesNotEmitCommand) {
+    AsyncContext context(1, [this](const CommandBlock& block) { save_block(block); });
+    const std::string input = "}\ncmd1\n";
+
+    context.receive(input.data(), input.size());
+
+    ASSERT_EQ(1U, blocks.size());
+    EXPECT_EQ((std::vector<std::string>{ "cmd1" }), blocks[0].commands);
+}
+
+#endif  // Part 3. Граничные состояния контекста
