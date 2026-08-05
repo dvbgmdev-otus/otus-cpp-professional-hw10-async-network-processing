@@ -55,6 +55,11 @@ add_unit_test(async_context_test SOURCES
     LIBRARIES async
 )
 
+add_unit_test(async_command_processor_test SOURCES
+    ${UNIT_TEST_DIR}/async_command_processor_test.cpp
+    LIBRARIES async
+)
+
 add_unit_test(blocking_queue_test SOURCES
     ${UNIT_TEST_DIR}/blocking_queue_test.cpp
 )
