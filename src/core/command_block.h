@@ -22,7 +22,7 @@ struct CommandBlock {
     std::vector<std::string> commands;
 
     /// Время получения первой команды блока.
-    std::time_t timestamp;
+    std::time_t timestamp{ 0 };
 };
 
 #endif  // COMMAND_BLOCK_H

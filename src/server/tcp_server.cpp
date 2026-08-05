@@ -8,7 +8,7 @@
 #include "tcp_session.h"
 
 TcpServer::TcpServer(boost::asio::io_context& io_context,
-                     std::uint16_t port,
+                     std::uint16_t port,  // NOLINT(bugprone-easily-swappable-parameters)
                      std::size_t block_size)
     : m_acceptor(io_context,
                  boost::asio::ip::tcp::endpoint(boost::asio::ip::tcp::v4(), port)),
