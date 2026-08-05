@@ -22,6 +22,7 @@ if(1) # PROJECT CONFIG BLOCK
         ${SRC_DIR}/core/io
         ${SRC_DIR}/core/utils
         ${SRC_DIR}/main
+        ${SRC_DIR}/server
     )
 
     set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
@@ -51,6 +52,8 @@ if(1) # COVERAGE CONFIG BLOCK
         ${SRC_DIR}/core/io/command_reader.cpp
         ${SRC_DIR}/core/bulk_processor.cpp
         ${SRC_DIR}/main/main.cpp
+        ${SRC_DIR}/server/tcp_server.cpp
+        ${SRC_DIR}/server/tcp_session.cpp
     )
 endif()
 
@@ -61,6 +64,10 @@ endif()
 
 if(1) # ASYNC LIBRARY BLOCK
     add_subdirectory(${SRC_DIR}/async ${CMAKE_BINARY_DIR}/async)
+endif()
+
+if(1) # SERVER LIBRARY BLOCK
+    add_subdirectory(${SRC_DIR}/server ${CMAKE_BINARY_DIR}/server)
 endif()
 
 if(1) # MAIN APPLICATION BLOCK
