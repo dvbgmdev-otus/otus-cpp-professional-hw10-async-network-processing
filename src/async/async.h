@@ -10,6 +10,10 @@
 
 namespace async {
 
+/** @addtogroup async_group
+ *  @{
+ */
+
 /**
  * @brief Непрозрачный дескриптор подключения.
  *
@@ -45,6 +49,8 @@ void receive(handle_t handle, const char* data, std::size_t size);
  * @param handle Дескриптор контекста, полученный из connect().
  */
 void disconnect(handle_t handle);
+
+/** @} */
 
 }  // namespace async
 

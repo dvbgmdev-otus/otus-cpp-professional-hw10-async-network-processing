@@ -14,6 +14,7 @@
 
 /**
  * @brief Принимает произвольное количество TCP-подключений.
+ * @ingroup main_group
  */
 class TcpServer {
 public:

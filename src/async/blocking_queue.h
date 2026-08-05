@@ -17,6 +17,7 @@
  * Использует std::deque как контейнер хранения и добавляет синхронизацию для
  * producer/consumer-сценариев. После close() новые элементы не принимаются, а
  * pop() возвращает false, когда очередь опустела.
+ * @ingroup async_internal_group
  */
 template <typename T>
 class BlockingQueue {

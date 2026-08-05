@@ -20,6 +20,7 @@
  * @brief Выполняет вывод готовых блоков команд.
  *
  * Владеет очередями и worker-потоками для консольного и файлового вывода.
+ * @ingroup async_internal_group
  */
 class AsyncRuntime {
 public:

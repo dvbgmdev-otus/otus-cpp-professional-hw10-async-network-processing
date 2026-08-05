@@ -3,7 +3,7 @@
  */
 
 /** @defgroup main_group Асинхронный сетевой сервер
- *  @brief Точка входа исполняемого файла bulk_server.
+ *  @brief Точка входа и компоненты TCP-сервера bulk_server.
  */
 
 /** @defgroup async_group Библиотека async

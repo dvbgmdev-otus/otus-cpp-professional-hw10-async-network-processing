@@ -19,6 +19,7 @@
  *
  * Хранит независимые состояние динамического блока и незавершённую строку между
  * вызовами receive(). Статические команды передаёт общему processor-у.
+ * @ingroup async_internal_group
  */
 class AsyncContext {
 public:

@@ -16,6 +16,7 @@
 
 /**
  * @brief Читает команды одного TCP-клиента и передаёт их библиотеке async.
+ * @ingroup main_group
  */
 class TcpSession : public std::enable_shared_from_this<TcpSession> {
 public:
