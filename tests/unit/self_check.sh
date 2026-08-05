@@ -56,6 +56,21 @@ check_output() {
     log_ok "Passed: $name"
 }
 
+check_output_prefix() {
+    local name="$1"
+    local expected_prefix="$2"
+    local actual="$3"
+
+    if [[ "$actual" != "$expected_prefix"* ]]; then
+        log_error "Test failed: $name"
+        log_error "Expected prefix: [$expected_prefix]"
+        log_error "Actual:          [$actual]"
+        exit 1
+    fi
+
+    log_ok "Passed: $name"
+}
+
 wait_for_server() {
     local port="$1"
 
@@ -133,8 +148,9 @@ run_error_case() {
     local name="$1"
     local expected="$2"
     local output
+    shift 2
 
-    if output="$("$BINARY" 2>&1)"; then
+    if output="$("$BINARY" "$@" 2>&1)"; then
         fail "Test failed: $name; expected non-zero exit code"
     fi
 
@@ -148,6 +164,22 @@ run_cli_error_test() {
     run_error_case \
         "missing port and block size arguments" \
         "Expected two arguments: port and block size"
+}
+
+# Test 1.2. Запуск на занятом порту завершается с понятной ошибкой.
+run_port_conflict_test() {
+    local port=19000
+    local output
+
+    start_server "$port" 3
+    if output="$("$BINARY" "$port" 3 2>&1)"; then
+        fail "Test failed: port is already in use; expected non-zero exit code"
+    fi
+
+    check_output_prefix \
+        "port is already in use" \
+        "bind: Address already in use" \
+        "$output"
 }
 
 #endif  # Part 1. Проверка аргументов командной строки
@@ -225,6 +257,7 @@ main() {
     fi
 
     run_cli_error_test
+    run_port_conflict_test
     run_static_blocks_test
     run_dynamic_blocks_test
     run_multiple_clients_test
