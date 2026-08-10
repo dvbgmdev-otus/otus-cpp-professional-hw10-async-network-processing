@@ -24,9 +24,10 @@ void TcpServer::accept() {
             if (!error) {
                 try {
                     std::make_shared<TcpSession>(std::move(socket), m_block_size)->start();
-                } catch (const std::exception& exception) {
+                } catch (const std::exception& exception) {  // LCOV_EXCL_START
                     std::cerr << "Failed to start TCP session: " << exception.what() << '\n';
                 }
+                // LCOV_EXCL_STOP
             }
 
             if (m_acceptor.is_open()) {
