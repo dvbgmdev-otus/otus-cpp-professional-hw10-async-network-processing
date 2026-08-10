@@ -4,6 +4,7 @@
  */
 
 #include "async.h"
+#include "async_runtime.h"
 
 #include <gtest/gtest.h>
 
@@ -44,6 +45,7 @@ protected:
     }
 
     void TearDown() override {
+        AsyncRuntime::instance().wait();
         // Сначала удаляем файлы, пока текущий каталог всё ещё тестовый.
         remove_log_files();
 
@@ -65,6 +67,7 @@ protected:
     }
 
     std::vector<std::string> read_log_contents() const {
+        AsyncRuntime::instance().wait();
         // Имена файлов содержат timestamp и уникальный постфикс, поэтому
         // проверяем содержимое всех bulk*.log, а не конкретные имена.
         std::vector<std::string> contents;

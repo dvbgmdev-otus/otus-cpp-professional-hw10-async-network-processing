@@ -7,6 +7,7 @@
 
 #include <gtest/gtest.h>
 
+#include <cstddef>
 #include <string>
 #include <vector>
 
@@ -131,3 +132,18 @@ TEST_F(AsyncContextTest, Receive_WhenClosingBraceWithoutDynamicBlock_DoesNotEmit
 }
 
 #endif  // Part 3. Граничные состояния контекста
+
+#if (1)  // Part 4. Ограничение длины строки
+
+// Test 4.1. Строка сверх лимита отбрасывается до '\n', а следующая команда обрабатывается.
+TEST_F(AsyncContextTest, Receive_WhenLineExceedsLimit_DiscardsLineAndProcessesNextCommand) {
+    constexpr std::size_t max_pending_line_size = static_cast<std::size_t>(64U) * 1024U;
+    AsyncContext context(1, [this](const CommandBlock& block) { save_block(block); });
+    const std::string oversized_line(max_pending_line_size + 1U, 'a');
+    context.receive(oversized_line.data(), oversized_line.size());
+    context.receive("tail\ncmd1\n", 10);
+    ASSERT_EQ(1U, blocks.size());
+    EXPECT_EQ((std::vector<std::string>{ "cmd1" }), blocks[0].commands);
+}
+
+#endif
