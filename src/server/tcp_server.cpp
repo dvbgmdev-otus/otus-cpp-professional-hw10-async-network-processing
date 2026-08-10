@@ -1,5 +1,7 @@
 #include "tcp_server.h"
 
+#include <exception>
+#include <iostream>
 #include <memory>
 #include <utility>
 
@@ -20,7 +22,11 @@ void TcpServer::accept() {
     m_acceptor.async_accept(
         [this](const boost::system::error_code& error, boost::asio::ip::tcp::socket socket) {
             if (!error) {
-                std::make_shared<TcpSession>(std::move(socket), m_block_size)->start();
+                try {
+                    std::make_shared<TcpSession>(std::move(socket), m_block_size)->start();
+                } catch (const std::exception& exception) {
+                    std::cerr << "Failed to start TCP session: " << exception.what() << '\n';
+                }
             }
 
             if (m_acceptor.is_open()) {
