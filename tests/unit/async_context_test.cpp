@@ -137,7 +137,7 @@ TEST_F(AsyncContextTest, Receive_WhenClosingBraceWithoutDynamicBlock_DoesNotEmit
 
 // Test 4.1. Строка сверх лимита отбрасывается до '\n', а следующая команда обрабатывается.
 TEST_F(AsyncContextTest, Receive_WhenLineExceedsLimit_DiscardsLineAndProcessesNextCommand) {
-    constexpr std::size_t max_pending_line_size = 64U * 1024U;
+    constexpr std::size_t max_pending_line_size = static_cast<std::size_t>(64U) * 1024U;
     AsyncContext context(1, [this](const CommandBlock& block) { save_block(block); });
     const std::string oversized_line(max_pending_line_size + 1U, 'a');
     context.receive(oversized_line.data(), oversized_line.size());

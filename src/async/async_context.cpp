@@ -5,7 +5,7 @@
 
 namespace {
 
-constexpr std::size_t MAX_PENDING_LINE_SIZE = 64U * 1024U;
+constexpr std::size_t MAX_PENDING_LINE_SIZE = static_cast<std::size_t>(64U) * 1024U;
 
 std::time_t current_time() { return std::time(nullptr); }
 
