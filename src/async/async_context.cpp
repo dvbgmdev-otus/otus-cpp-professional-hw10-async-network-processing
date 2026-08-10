@@ -5,6 +5,8 @@
 
 namespace {
 
+constexpr std::size_t MAX_PENDING_LINE_SIZE = 64U * 1024U;
+
 std::time_t current_time() { return std::time(nullptr); }
 
 }  // namespace
@@ -35,11 +37,25 @@ void AsyncContext::receive(const char* data, std::size_t size) {
 
     for (std::size_t i = 0; i < size; ++i) {
         if (data[i] == '\n') {
+            if (m_discarding_line) {
+                m_discarding_line = false;
+                continue;
+            }
             process_line(m_pending_line);
             m_pending_line.clear();
             continue;
         }
 
+        if (m_discarding_line) {
+            continue;
+        }
+        if (m_pending_line.size() == MAX_PENDING_LINE_SIZE) {
+            // Ограничиваем память одного контекста. В production можно передать
+            // ошибку в TcpSession и закрыть сетевую сессию.
+            m_pending_line.clear();
+            m_discarding_line = true;
+            continue;
+        }
         m_pending_line.push_back(data[i]);
     }
 }
